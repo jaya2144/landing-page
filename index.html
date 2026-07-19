@@ -544,6 +544,32 @@
       display: block;
     }
 
+    .privacy-consent {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px;
+      align-items: start;
+      margin: 4px 0 14px;
+      color: #dcebe7;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .privacy-consent input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--coral);
+    }
+
+    .honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
     .submit {
       width: 100%;
       min-height: 50px;
@@ -909,12 +935,18 @@
             <li>학생에게 맞는 설명·숙제·진도 방향 제안</li>
           </ul>
         </div>
-        <form class="form-box" id="consultForm" aria-label="상담 신청 양식">
+        <form class="form-box" id="consultForm" action="https://formsubmit.co/bomhongmath@kakao.com" method="POST" aria-label="상담 신청 양식">
+          <input type="hidden" name="_subject" value="[맞춤 수학] 새 상담 신청">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://jaya2144.github.io/landing-page/?submitted=1#consult">
+          <input type="hidden" name="_url" value="https://jaya2144.github.io/landing-page/">
+          <input class="honeypot" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
           <label for="parent">학부모 성함</label>
-          <input id="parent" name="parent" type="text" placeholder="예: 김민정" required>
+          <input id="parent" name="학부모 성함" type="text" placeholder="예: 김민정" required>
 
           <label for="grade">자녀 학년</label>
-          <select id="grade" name="grade">
+          <select id="grade" name="자녀 학년" required>
             <option>초등 3~4학년</option>
             <option>초등 5~6학년</option>
             <option>중학교 1학년</option>
@@ -922,13 +954,18 @@
           </select>
 
           <label for="phone">연락처</label>
-          <input id="phone" name="phone" type="tel" placeholder="상담 가능한 연락처" required>
+          <input id="phone" name="연락처" type="tel" placeholder="상담 가능한 연락처" required>
 
           <label for="message">현재 가장 큰 고민</label>
-          <textarea id="message" name="message" placeholder="예: 같은 계산 실수를 반복하고 숙제를 미룹니다."></textarea>
+          <textarea id="message" name="현재 가장 큰 고민" placeholder="예: 같은 계산 실수를 반복하고 숙제를 미룹니다."></textarea>
+
+          <label class="privacy-consent" for="privacyConsent">
+            <input id="privacyConsent" name="개인정보 전송 동의" type="checkbox" value="동의함" required>
+            <span>상담 연락을 위해 입력한 이름, 자녀 학년, 연락처와 상담 내용을 FormSubmit을 통해 bomhongmath@kakao.com으로 전송하는 데 동의합니다.</span>
+          </label>
 
           <button class="submit" type="submit">맞춤 상담 신청하기</button>
-          <p class="form-status" id="formStatus" role="status" aria-live="polite">상담 신청 내용이 확인되었습니다. 곧 아이의 현재 수학 고민부터 함께 살펴보겠습니다.</p>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite">상담 신청서가 이메일로 전달되었습니다. 곧 아이의 현재 수학 고민부터 함께 살펴보겠습니다.</p>
         </form>
       </div>
     </section>
@@ -940,14 +977,12 @@
     </div>
   </footer>
   <script>
-    const consultForm = document.querySelector("#consultForm");
     const formStatus = document.querySelector("#formStatus");
-
-    consultForm.addEventListener("submit", (event) => {
-      event.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("submitted") === "1") {
       formStatus.classList.add("is-visible");
-      consultForm.reset();
-    });
+      window.history.replaceState({}, "", `${window.location.pathname}#consult`);
+    }
   </script>
 </body>
 </html>
